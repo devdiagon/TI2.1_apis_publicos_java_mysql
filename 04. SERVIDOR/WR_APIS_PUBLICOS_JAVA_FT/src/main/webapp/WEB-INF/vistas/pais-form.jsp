@@ -1,38 +1,27 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<!DOCTYPE html>
-<html lang="es">
-<head><meta charset="UTF-8"><title>País</title></head>
-<body>
-    <h1><c:out value="${pais.id > 0 ? 'Editar país' : 'Nuevo país'}"/></h1>
-    <%@ include file="/WEB-INF/vistas/_mensaje.jspf" %>
+<%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
+<c:set var="editando" value="${pais.id > 0}"/>
+<ui:pantalla titulo="${editando ? 'Editar país' : 'Nuevo país'}" icono="pencil-simple-line" activa="paises" ancho="form">
 
-    <form method="post" action="${pageContext.request.contextPath}/paises/guardar">
-        <c:if test="${pais.id > 0}"><input type="hidden" name="id" value="${pais.id}"></c:if>
-        <p><label>Nombre<br><input type="text" name="nombre" maxlength="100" value="<c:out value='${pais.nombre}'/>"></label></p>
-        <p><label>Capital<br><input type="text" name="capital" maxlength="100" value="<c:out value='${pais.capital}'/>"></label></p>
-        <p><label>Región<br>
-            <select name="region">
-                <option value="">Seleccione…</option>
-                <c:forEach var="r" items="${regiones}">
-                    <option value="${r.key}" ${r.key == pais.region ? 'selected' : ''}><c:out value="${r.value}"/></option>
-                </c:forEach>
-                <c:if test="${not empty pais.region and empty regiones[pais.region]}">
-                    <option value="<c:out value='${pais.region}'/>" selected><c:out value="${pais.region}"/></option>
-                </c:if>
-            </select></label></p>
-        <p><label>Población<br><input type="text" name="poblacion" inputmode="numeric" value="<c:out value='${pais.poblacion >= 0 and (pais.id > 0 or pais.nombre != null) ? pais.poblacion : ""}'/>"></label></p>
-        <p><label>Moneda<br><input type="text" name="moneda" maxlength="100" value="<c:out value='${pais.moneda}'/>"></label></p>
-        <button type="submit">Guardar</button>
-        <a href="${pageContext.request.contextPath}/paises">Cancelar</a>
-    </form>
+    <ui:formulario accion="/paises/guardar" progreso="Guardando…">
+        <c:if test="${editando}"><input type="hidden" name="id" value="${pais.id}"></c:if>
+        <ui:campo id="nombre" etiqueta="Nombre" valor="${pais.nombre}" maxlength="100"/>
+        <ui:campo id="capital" etiqueta="Capital" valor="${pais.capital}" maxlength="100"/>
+        <ui:selector id="region" etiqueta="Región" opciones="${regiones}" seleccionada="${pais.region}" vacio="Seleccione…" conservar="true"/>
+        <ui:campo id="poblacion" etiqueta="Población" inputmode="numeric" soloNumeros="true" placeholder="Solo dígitos"
+                  valor="${pais.poblacion >= 0 and (editando or pais.nombre != null) ? pais.poblacion : ''}"/>
+        <ui:campo id="moneda" etiqueta="Moneda" valor="${pais.moneda}" maxlength="100"/>
+        <div class="fila-botones">
+            <ui:boton icono="floppy-disk">Guardar</ui:boton>
+            <ui:boton tipo="secundario" href="/paises" icono="x">Cancelar</ui:boton>
+        </div>
+    </ui:formulario>
 
-    <c:if test="${pais.id > 0}">
-        <form method="post" action="${pageContext.request.contextPath}/paises/eliminar"
-              onsubmit="return confirm('¿Eliminar este país?');">
+    <c:if test="${editando}">
+        <ui:formulario accion="/paises/eliminar" confirmar="¿Eliminar este país?" progreso="Eliminando…">
             <input type="hidden" name="id" value="${pais.id}">
-            <button type="submit">Eliminar</button>
-        </form>
+            <ui:boton tipo="secundario" icono="trash" completo="true" salida="true">Eliminar</ui:boton>
+        </ui:formulario>
     </c:if>
-</body>
-</html>
+</ui:pantalla>

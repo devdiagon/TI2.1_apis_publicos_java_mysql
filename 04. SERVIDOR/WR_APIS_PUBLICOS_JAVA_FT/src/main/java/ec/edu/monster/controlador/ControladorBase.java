@@ -57,7 +57,7 @@ public abstract class ControladorBase extends HttpServlet {
         if ("POST".equals(req.getMethod())) {
             avisar(req, "error", mensaje);
             Object retorno = req.getAttribute(RETORNO);
-            redirigir(req, resp, retorno != null ? retorno.toString() : "/");
+            redirigir(req, resp, retorno != null ? retorno.toString() : "/paises");
         } else {
             resp.setStatus(estado);
             req.setAttribute("mensajeError", mensaje);

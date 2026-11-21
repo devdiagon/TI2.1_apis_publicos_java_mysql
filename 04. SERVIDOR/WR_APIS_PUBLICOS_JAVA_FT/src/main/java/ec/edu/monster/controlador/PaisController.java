@@ -91,6 +91,7 @@ public class PaisController extends ControladorBase {
             throws ServletException, IOException {
         String nombre = req.getParameter("nombre");
         req.setAttribute("nombre", nombre);
+        req.setAttribute("regiones", Pais.REGIONES);
         if (nombre != null && !nombre.isBlank()) {
             req.setAttribute("resultados", api.buscarPorNombre(nombre));
         }
@@ -128,7 +129,7 @@ public class PaisController extends ControladorBase {
     private void importar(HttpServletRequest req, HttpServletResponse resp) throws IOException {
         int total = dao.importar(api.obtenerTodos());
         avisar(req, "exito", "Importación finalizada: " + total + " países");
-        redirigir(req, resp, "/");
+        redirigir(req, resp, "/paises");
     }
 
     private Pais leerFormulario(HttpServletRequest req) {

@@ -1,11 +1,8 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" isErrorPage="false" %>
-<%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<!DOCTYPE html>
-<html lang="es">
-<head><meta charset="UTF-8"><title>Error</title></head>
-<body>
-    <h1>No se pudo completar la operación</h1>
-    <p><c:out value="${mensajeError}"/></p>
-    <p><a href="${pageContext.request.contextPath}/">Volver al menú</a></p>
-</body>
-</html>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" isErrorPage="false" %>
+<%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
+<ui:pantalla titulo="Error" icono="warning-circle" ancho="form">
+    <ui:mensaje tipo="error" mensaje="${mensajeError}"/>
+    <div class="fila-botones">
+        <ui:boton href="/paises" icono="house">Volver al inicio</ui:boton>
+    </div>
+</ui:pantalla>

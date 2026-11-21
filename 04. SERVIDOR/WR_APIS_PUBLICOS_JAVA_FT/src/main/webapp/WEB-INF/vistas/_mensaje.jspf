@@ -1,6 +1,0 @@
-<%-- Mensaje de una sola vez dejado por el controlador en la sesión. Requiere el taglib "c" en la página. --%>
-<c:if test="${not empty sessionScope.mensaje}">
-    <p><strong>[<c:out value="${sessionScope.tipo}"/>]</strong> <c:out value="${sessionScope.mensaje}"/></p>
-    <c:remove var="mensaje" scope="session"/>
-    <c:remove var="tipo" scope="session"/>
-</c:if>

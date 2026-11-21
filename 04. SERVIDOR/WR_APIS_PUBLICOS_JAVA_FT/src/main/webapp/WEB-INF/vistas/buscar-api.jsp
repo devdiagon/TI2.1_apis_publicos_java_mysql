@@ -1,53 +1,44 @@
-<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" trimDirectiveWhitespaces="true" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<!DOCTYPE html>
-<html lang="es">
-<head><meta charset="UTF-8"><title>Buscar en la API</title></head>
-<body>
-    <h1>Buscar un país en la API</h1>
-    <%@ include file="/WEB-INF/vistas/_mensaje.jspf" %>
+<%@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
+<%@ taglib prefix="ui" tagdir="/WEB-INF/tags" %>
+<fmt:setLocale value="es_EC"/>
+<ui:pantalla titulo="Buscar en la API" icono="cloud-arrow-down" activa="buscar" ancho="buscar">
 
-    <form method="get" action="${pageContext.request.contextPath}/paises/buscar-api">
-        <label>Nombre común (en inglés)
-            <input type="text" name="nombre" value="<c:out value='${nombre}'/>"></label>
-        <button type="submit">Buscar</button>
-        <a href="${pageContext.request.contextPath}/">Volver</a>
-    </form>
+    <ui:formulario accion="/paises/buscar-api" metodo="get" progreso="Consultando…">
+        <div class="fila-buscar">
+            <ui:campo id="nombre" etiqueta="Nombre común (en inglés)" valor="${nombre}" requerido="true"
+                      placeholder="Por ejemplo: Ecuador, Uruguay, Portugal" autocomplete="off"/>
+            <ui:boton icono="magnifying-glass">Buscar</ui:boton>
+        </div>
+    </ui:formulario>
 
     <c:if test="${resultados != null}">
         <c:choose>
             <c:when test="${empty resultados}">
-                <p>No se encontraron países con ese nombre.</p>
+                <div class="estado" data-estado><ui:mensaje tipo="info" mensaje="No se encontraron países con ese nombre"/></div>
             </c:when>
             <c:otherwise>
-                <table border="1" cellpadding="4">
-                    <thead>
-                        <tr><th>Nombre</th><th>Capital</th><th>Región</th><th>Población</th><th>Moneda</th><th></th></tr>
-                    </thead>
-                    <tbody>
-                        <c:forEach var="p" items="${resultados}">
-                            <tr>
-                                <td><c:out value="${p.nombre}"/></td>
-                                <td><c:out value="${p.capital}"/></td>
-                                <td><c:out value="${p.region}"/></td>
-                                <td align="right"><c:out value="${p.poblacion}"/></td>
-                                <td><c:out value="${p.moneda}"/></td>
-                                <td>
-                                    <form method="post" action="${pageContext.request.contextPath}/paises/guardar">
-                                        <input type="hidden" name="nombre" value="<c:out value='${p.nombre}'/>">
-                                        <input type="hidden" name="capital" value="<c:out value='${p.capital}'/>">
-                                        <input type="hidden" name="region" value="<c:out value='${p.region}'/>">
-                                        <input type="hidden" name="poblacion" value="<c:out value='${p.poblacion}'/>">
-                                        <input type="hidden" name="moneda" value="<c:out value='${p.moneda}'/>">
-                                        <button type="submit">Guardar en la base de datos</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        </c:forEach>
-                    </tbody>
-                </table>
+                <c:forEach var="p" items="${resultados}">
+                    <div class="ficha capa">
+                        <dl>
+                            <dt>Nombre</dt><dd><c:out value="${p.nombre}"/></dd>
+                            <dt>Capital</dt><dd><ui:dato valor="${p.capital}"/></dd>
+                            <dt>Región</dt><dd><c:out value="${empty regiones[p.region] ? p.region : regiones[p.region]}"/></dd>
+                            <dt>Población</dt><dd><fmt:formatNumber value="${p.poblacion}" groupingUsed="true"/></dd>
+                            <dt>Moneda</dt><dd><ui:dato valor="${p.moneda}"/></dd>
+                        </dl>
+                        <ui:formulario accion="/paises/guardar" progreso="Guardando…" clase="centrado">
+                            <input type="hidden" name="nombre" value="<c:out value='${p.nombre}'/>">
+                            <input type="hidden" name="capital" value="<c:out value='${p.capital}'/>">
+                            <input type="hidden" name="region" value="<c:out value='${p.region}'/>">
+                            <input type="hidden" name="poblacion" value="<c:out value='${p.poblacion}'/>">
+                            <input type="hidden" name="moneda" value="<c:out value='${p.moneda}'/>">
+                            <ui:boton icono="floppy-disk">Guardar en la base de datos</ui:boton>
+                        </ui:formulario>
+                    </div>
+                </c:forEach>
             </c:otherwise>
         </c:choose>
     </c:if>
-</body>
-</html>
+</ui:pantalla>
